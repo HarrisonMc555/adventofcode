@@ -1,18 +1,22 @@
 #![allow(dead_code)]
 
 use std::fs;
+use nom_supreme::error::ErrorTree;
 
 pub use day01::Day01;
 pub use day02::Day02;
 pub use day03::Day03;
 pub use day04::Day04;
+pub use day05::Day05;
 
 pub mod day01;
 pub mod day02;
 pub mod day03;
 pub mod day04;
+pub mod day05;
 
-type IResult<'a, T> = nom::IResult<&'a str, T, nom::error::Error<&'a str>>;
+type Error<'a> = ErrorTree<&'a str>;
+type IResult<'a, T> = nom::IResult<&'a str, T, Error<'a>>;
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum Part {
