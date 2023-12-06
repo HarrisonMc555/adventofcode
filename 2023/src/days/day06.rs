@@ -1,8 +1,8 @@
 use crate::days::{Day, Debug, Example, IResult, Part};
 use crate::debug_println;
 use nom::bytes::complete::tag;
-use nom::character::complete::{multispace0, newline, space0, space1};
-use nom::multi::separated_list0;
+use nom::character::complete::{digit1, multispace0, newline, space0, space1};
+use nom::multi::{separated_list0, separated_list1};
 use nom::sequence::separated_pair;
 use nom::Parser;
 use nom_supreme::ParserExt;
@@ -26,8 +26,11 @@ impl Day for Day06 {
             .to_string()
     }
 
-    fn part2(&self, _example: Example, _debug: Debug) -> String {
-        todo!()
+    fn part2(&self, example: Example, debug: Debug) -> String {
+        let input = self.read_file(Part::Part1, example);
+        let race_info = parse_race_info_part2(&input).unwrap();
+        let runner = Runner { debug };
+        runner.num_ways_beat_race(race_info).to_string()
     }
 }
 
@@ -165,6 +168,43 @@ fn distance(i: &str) -> IResult<Distance> {
         .parse(i)
 }
 
+fn parse_race_info_part2(input: &str) -> Result<RaceInfo, String> {
+    let (remaining, race_info) = race_info(input).map_err(|e| e.to_string())?;
+    if !remaining.is_empty() {
+        return Err(format!("Unprocessed input: {remaining}"));
+    }
+    Ok(race_info)
+}
+
+fn race_info(i: &str) -> IResult<RaceInfo> {
+    separated_pair(time_part2, newline, distance_part2)
+        .terminated(multispace0)
+        .map(|(time, distance)| RaceInfo { time, distance })
+        .parse(i)
+}
+
+fn time_part2(i: &str) -> IResult<Time> {
+    tag("Time:")
+        .precedes(space0)
+        .precedes(space_separated_usize)
+        .map(Time)
+        .parse(i)
+}
+
+fn distance_part2(i: &str) -> IResult<Distance> {
+    tag("Distance:")
+        .precedes(space0)
+        .precedes(space_separated_usize)
+        .map(Distance)
+        .parse(i)
+}
+
+fn space_separated_usize(i: &str) -> IResult<usize> {
+    separated_list1(space1, digit1)
+        .map_res(|digits| digits.join("").parse::<usize>())
+        .parse(i)
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -180,14 +220,12 @@ mod test {
     }
 
     #[test]
-    #[ignore]
     fn test_examples_part2() {
-        assert_eq!("0", Day06.part2(Example::Example, Debug::NotDebug));
+        assert_eq!("71503", Day06.part2(Example::Example, Debug::NotDebug));
     }
 
     #[test]
-    #[ignore]
     fn test_real_part2() {
-        assert_eq!("0", Day06.part2(Example::Real, Debug::NotDebug));
+        assert_eq!("42550411", Day06.part2(Example::Real, Debug::NotDebug));
     }
 }
