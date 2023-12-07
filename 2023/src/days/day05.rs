@@ -287,18 +287,13 @@ impl std::fmt::Display for Mapping {
 
 impl std::fmt::Display for Range {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}..{}",
-            self.start,
-            self.end(),
-        )
+        write!(f, "{}..{}", self.start, self.end(),)
     }
 }
 
 struct DisplayVec<'a, T>(&'a Vec<T>);
 
-impl <'a, T: std::fmt::Display> std::fmt::Display for DisplayVec<'a, T> {
+impl<'a, T: std::fmt::Display> std::fmt::Display for DisplayVec<'a, T> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "[")?;
         let mut iter = self.0.iter();

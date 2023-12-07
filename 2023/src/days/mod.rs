@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 
-use std::fs;
 use nom_supreme::error::ErrorTree;
+use std::fs;
 
 pub use day01::Day01;
 pub use day02::Day02;

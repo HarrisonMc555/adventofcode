@@ -22,7 +22,8 @@ impl Day for Day04 {
     }
 
     fn part2(&self, example: Example, _debug: Debug) -> String {
-        let cards = self.get_lines(Part::Part2, example)
+        let cards = self
+            .get_lines(Part::Part2, example)
             .into_iter()
             .map(|line| parse_card(&line).unwrap())
             .collect::<Vec<_>>();
