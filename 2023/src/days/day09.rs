@@ -25,8 +25,16 @@ impl Day for Day09 {
             .to_string()
     }
 
-    fn part2(&self, _example: Example, _debug: Debug) -> String {
-        todo!()
+    fn part2(&self, example: Example, debug: Debug) -> String {
+        let input = self.read_file(Part::Part1, example);
+        let oasis = parse_oasis(&input).unwrap();
+        let runner = Runner { debug };
+        oasis
+            .histories
+            .iter()
+            .map(|history| runner.extrapolate_previous_value(history))
+            .sum::<Value>()
+            .to_string()
     }
 }
 
@@ -65,8 +73,32 @@ impl Runner {
         debug_println!(self.debug);
         value
     }
-}
 
+    pub fn extrapolate_previous_value(&self, history: &History) -> Value {
+        let mut first_values = vec![];
+        let mut cur_row = history.0.clone();
+        debug_println!(self.debug, "Starting row: {cur_row:?}");
+        while !cur_row.iter().all(|&value| value == 0) {
+            first_values.push(cur_row[0]);
+            cur_row = cur_row
+                .iter()
+                .tuple_windows()
+                .map(|(value1, value2)| value2 - value1)
+                .collect();
+            debug_println!(self.debug, "Current row: {cur_row:?}");
+        }
+
+        debug_println!(self.debug, "Finished, first values: {first_values:?}");
+        let value = first_values
+            .into_iter()
+            .zip([1, -1].iter().cycle())
+            .map(|(value, coefficient)| value * coefficient)
+            .sum::<Value>();
+        debug_println!(self.debug, "Alternating sum: {value}");
+        debug_println!(self.debug);
+        value
+    }
+}
 
 fn parse_oasis(input: &str) -> Result<Oasis, String> {
     oasis
@@ -120,14 +152,12 @@ mod test {
     }
 
     #[test]
-    #[ignore]
     fn test_examples_part2() {
-        assert_eq!("0", Day09.part2(Example::Example, Debug::NotDebug));
+        assert_eq!("2", Day09.part2(Example::Example, Debug::NotDebug));
     }
 
     #[test]
-    #[ignore]
     fn test_real_part2() {
-        assert_eq!("0", Day09.part2(Example::Real, Debug::NotDebug));
+        assert_eq!("1053", Day09.part2(Example::Real, Debug::NotDebug));
     }
 }
