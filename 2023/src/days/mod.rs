@@ -11,6 +11,7 @@ pub use day05::Day05;
 pub use day06::Day06;
 pub use day07::Day07;
 pub use day08::Day08;
+pub use day09::Day09;
 
 pub mod day01;
 pub mod day02;
@@ -20,6 +21,7 @@ pub mod day05;
 pub mod day06;
 pub mod day07;
 pub mod day08;
+pub mod day09;
 
 type Error<'a> = ErrorTree<&'a str>;
 type IResult<'a, T> = nom::IResult<&'a str, T, Error<'a>>;
