@@ -4,7 +4,7 @@ use days::*;
 
 mod days;
 
-const DEFAULT_DAY: u32 = 10;
+const DEFAULT_DAY: u32 = 11;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
@@ -50,6 +50,7 @@ fn get_day(day_num: u32) -> Option<Box<dyn Day>> {
         8 => Box::new(Day08),
         9 => Box::new(Day09),
         10 => Box::new(Day10),
+        11 => Box::new(Day11),
         _ => return None,
     })
 }
