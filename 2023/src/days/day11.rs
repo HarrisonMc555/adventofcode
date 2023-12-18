@@ -17,14 +17,20 @@ impl Day for Day11 {
     fn part1(&self, example: Example, _debug: Debug) -> String {
         let input = self.read_file(Part::Part1, example);
         let grid = parse_grid(&input).expect("Valid input");
-        let galaxy_map = create_galaxy_map(&grid);
+        let galaxy_map = create_galaxy_map(&grid, BLANK_FACTOR_PART1);
         shortest_paths(&galaxy_map).sum::<usize>().to_string()
     }
 
-    fn part2(&self, _example: Example, _debug: Debug) -> String {
-        todo!()
+    fn part2(&self, example: Example, _debug: Debug) -> String {
+        let input = self.read_file(Part::Part2, example);
+        let grid = parse_grid(&input).expect("Valid input");
+        let galaxy_map = create_galaxy_map(&grid, BLANK_FACTOR_PART2);
+        shortest_paths(&galaxy_map).sum::<usize>().to_string()
     }
 }
+
+const BLANK_FACTOR_PART1: usize = 2;
+const BLANK_FACTOR_PART2: usize = 1_000_000;
 
 type Grid = Array2D<Cell>;
 
@@ -48,14 +54,14 @@ fn distance_between((r1, c1): Index, (r2, c2): Index) -> usize {
     usize::abs_diff(r1, r2) + usize::abs_diff(c1, c2)
 }
 
-fn create_galaxy_map(grid: &Grid) -> Vec<Index> {
+fn create_galaxy_map(grid: &Grid, blank_factor: usize) -> Vec<Index> {
     let blank_rows = get_empty_indices(grid.rows_iter());
     let blank_columns = get_empty_indices(grid.columns_iter());
     let num_blanks_before = |blanks: &[usize], i: usize| blanks.partition_point(|&b| b < i);
     let convert_index = |(row, column): Index| {
         (
-            row + num_blanks_before(&blank_rows, row),
-            column + num_blanks_before(&blank_columns, column),
+            row + num_blanks_before(&blank_rows, row) * (blank_factor - 1),
+            column + num_blanks_before(&blank_columns, column) * (blank_factor - 1),
         )
     };
     grid.enumerate_row_major()
@@ -134,14 +140,17 @@ mod test {
     }
 
     #[test]
-    #[ignore]
     fn test_examples_part2() {
-        assert_eq!("0", Day11.part2(Example::Example, Debug::NotDebug));
+        let input = Day11.read_file(Part::Part1, Example::Example);
+        let grid = parse_grid(&input).expect("Valid input");
+        let galaxy_map_10 = create_galaxy_map(&grid, 10);
+        assert_eq!(1030usize, shortest_paths(&galaxy_map_10).sum());
+        let galaxy_map_100 = create_galaxy_map(&grid, 100);
+        assert_eq!(8410usize, shortest_paths(&galaxy_map_100).sum());
     }
 
     #[test]
-    #[ignore]
     fn test_real_part2() {
-        assert_eq!("0", Day11.part2(Example::Real, Debug::NotDebug));
+        assert_eq!("519939907614", Day11.part2(Example::Real, Debug::NotDebug));
     }
 }
