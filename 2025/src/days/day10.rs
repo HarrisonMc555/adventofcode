@@ -194,11 +194,11 @@ impl MachineDef {
             // button presses when we find any solution.
             let mut button_indices = (0..self.num_buttons()).collect::<Vec<_>>();
             button_indices.sort_unstable_by_key(|button_index| {
-                self.button_wiring_schematics[*button_index].indices.len() as isize * -1
+                -(self.button_wiring_schematics[*button_index].indices.len() as isize)
             });
             button_indices
         };
-        let mut cur_joltages = vec![0; self.num_joltages()];
+        let mut cur_joltages = vec![Joltage(0); self.num_joltages()];
         let mut button_counts = vec![0; self.num_buttons()];
         debug_println!(DEBUG, "Trying to find solution");
         debug_println!(DEBUG, "Target joltages:");
@@ -210,7 +210,7 @@ impl MachineDef {
             debug_println!(
                 DEBUG,
                 "  Button #{button_index}: {:?}",
-                schematic.indices.iter().copied().collect::<Vec<_>>()
+                schematic.indices.to_vec()
             );
         }
         debug_println!(DEBUG);
@@ -224,14 +224,14 @@ impl MachineDef {
     fn find_num_button_presses_part2_try2_recursive(
         &self,
         button_indices: &[usize],
-        cur_joltages: &mut [usize],
+        cur_joltages: &mut [Joltage],
         button_counts: &mut [usize],
     ) -> Result<Vec<usize>, String> {
         // This totally works, but is unusably slow for the actual problem.
         if cur_joltages
             .iter()
-            .zip(self.joltage_requirements.iter().map(|req| req.0))
-            .all(|(joltage1, joltage2)| *joltage1 == joltage2)
+            .zip(self.joltage_requirements.iter())
+            .all(|(joltage1, joltage2)| joltage1 == joltage2)
         {
             debug_println!(DEBUG, "FOUND SOLUTION: {button_counts:?}");
             return Ok(button_counts.to_vec());
@@ -248,7 +248,7 @@ impl MachineDef {
                 .joltage_requirements
                 .iter()
                 .zip(cur_joltages.iter())
-                .all(|(joltage1, joltage2)| joltage1.0 == *joltage2)
+                .all(|(joltage1, joltage2)| joltage1 == joltage2)
             {
                 return Ok(button_counts.to_vec());
             } else {
@@ -270,18 +270,18 @@ impl MachineDef {
             let target_joltage = self
                 .joltage_requirements
                 .get(index)
-                .ok_or_else(|| format!("Invalid joltage index {index}"))?
-                .0;
+                .ok_or_else(|| format!("Invalid joltage index {index}"))?;
             let cur_joltage = cur_joltages
                 .get(index)
                 .ok_or_else(|| format!("Invalid joltage index {index}"))?;
             {
                 let indentation = "  ".repeat(self.num_buttons() - button_indices.len() - 1) + " ";
-                debug_println!(DEBUG, "{indentation}Joltage #{index} has target joltage {target_joltage} and current joltage {cur_joltage}");
+                debug_println!(DEBUG, "{indentation}Joltage #{index} has target joltage {target_joltage:?} and current joltage {cur_joltage:?}");
             }
-            let num_presses_needed = target_joltage.checked_sub(*cur_joltage).ok_or_else(|| {
-                format!("Already too many presses for joltage index {index}")
-            })?;
+            if cur_joltage > target_joltage {
+                return Err(format!("Already too many presses for joltage index {index}"));
+            }
+            let num_presses_needed = target_joltage.0 - cur_joltage.0;
             {
                 let indentation = "  ".repeat(self.num_buttons() - button_indices.len() - 1) + " ";
                 debug_println!(DEBUG, "{indentation}(needs {num_presses_needed} presses)");
@@ -298,7 +298,7 @@ impl MachineDef {
                 };
                 Ok::<_, String>(Some(next_min))
             })?
-            .ok_or_else(|| format!("Nothing needs pressing?"))?;
+            .ok_or_else(|| "Nothing needs pressing?".to_string())?;
 
         for num_presses in (0..=max_num_presses).rev() {
             {
@@ -309,7 +309,7 @@ impl MachineDef {
                 let cur_joltage = cur_joltages
                     .get_mut(joltage_index)
                     .ok_or_else(|| format!("Invalid joltage index {joltage_index}"))?;
-                *cur_joltage += num_presses;
+                *cur_joltage = *cur_joltage + Joltage(num_presses);
             }
             let button_count = button_counts
                 .get_mut(*button_index)
@@ -334,7 +334,7 @@ impl MachineDef {
                 let cur_joltage = cur_joltages
                     .get_mut(joltage_index)
                     .ok_or_else(|| format!("Invalid joltage index {joltage_index}"))?;
-                *cur_joltage -= num_presses;
+                *cur_joltage = *cur_joltage - Joltage(num_presses);
             }
         }
 
@@ -491,7 +491,7 @@ fn get_nums_with_bits_set(num_bits: usize, num_bits_set: usize) -> impl Iterator
     // There are more efficient algorithms to generate a sequence of
     // integers with exactly N set bits. I'm not using them right now.
     let max_bitmask = 1 << num_bits;
-    (0..max_bitmask).filter(move |bitmask| (*bitmask as u64).count_ones() == num_bits_set as u32)
+    (0..max_bitmask).filter(move |bitmask: &u64| bitmask.count_ones() == num_bits_set as u32)
 }
 
 fn result_max<T: Ord, E, I>(iterator: I) -> Result<Option<T>, E>
@@ -537,7 +537,7 @@ impl IndicatorLight {
             return Err(format!("Invalid indicator lights: {string}"));
         }
         let indicator_lights = chars[1..num_chars - 1]
-            .into_iter()
+            .iter()
             .copied()
             .map(IndicatorLight::from_char)
             .collect::<Result<Vec<_>, _>>()?;
@@ -556,7 +556,7 @@ impl IndicatorLight {
 impl ButtonWiringSchematic {
     pub fn parse_all(strings: &[&str]) -> Result<Vec<Self>, String> {
         strings
-            .into_iter()
+            .iter()
             .copied()
             .map(ButtonWiringSchematic::parse)
             .collect()
@@ -568,7 +568,7 @@ impl ButtonWiringSchematic {
         if num_chars < 2 || chars[0] != '(' || chars[num_chars - 1] != ')' {
             return Err(format!("Invalid button wiring schematic: {string}"));
         }
-        let inside = chars[1..num_chars - 1].into_iter().collect::<String>();
+        let inside = chars[1..num_chars - 1].iter().collect::<String>();
         let button_strings = inside.split(",");
         let buttons = button_strings
             .into_iter()
@@ -590,7 +590,7 @@ impl Joltage {
         if num_chars < 2 || chars[0] != '{' || chars[num_chars - 1] != '}' {
             return Err(format!("Invalid joltage requirement: {string}"));
         }
-        let inside = chars[1..num_chars - 1].into_iter().collect::<String>();
+        let inside = chars[1..num_chars - 1].iter().collect::<String>();
         let button_strings = inside.split(",");
         let joltage_requirements = button_strings
             .into_iter()
