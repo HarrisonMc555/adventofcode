@@ -89,7 +89,7 @@ impl FromStr for Command {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut chars = s.chars();
-        let first_char = chars.next().ok_or_else(|| "Empty line")?;
+        let first_char = chars.next().ok_or("Empty line")?;
         let direction =
             Direction::from_char(first_char).map_err(|c| format!("Invalid direction '{c}'"))?;
         let amount = chars.collect::<String>();
@@ -133,7 +133,7 @@ impl State {
         let old_position = self.position;
         let new_position = (self.position + (command.offset())).rem_euclid(NUM_POSITIONS);
         self.position = new_position;
-        let complete_rotations = (command.amount / NUM_POSITIONS).abs() as usize;
+        let complete_rotations = (command.amount / NUM_POSITIONS).unsigned_abs() as usize;
         let remainder_rolled_over = match command.direction {
             Direction::Left => new_position > old_position && old_position != 0,
             Direction::Right => new_position < old_position,

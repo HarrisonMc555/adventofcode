@@ -145,7 +145,7 @@ fn apply_offset<T>(
         return None;
     }
 
-    Some((new_row as usize, new_column as usize))
+    Some((new_row, new_column))
 }
 
 fn parse_line(line: &str) -> Option<Vec<Cell>> {

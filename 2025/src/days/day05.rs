@@ -66,9 +66,9 @@ fn insert_into_merged_ranges(merged_ranges: &mut Vec<IngredientRange>, mut range
     };
     // println!("\tRange matches index {index}");
 
-    if let Some(prev_index) = index.checked_sub(1) {
-        if let Some(prev_range) = merged_ranges.get(prev_index) {
-            if range.from.0 <= prev_range.to.0 + 1 {
+    if let Some(prev_index) = index.checked_sub(1)
+        && let Some(prev_range) = merged_ranges.get(prev_index)
+            && range.from.0 <= prev_range.to.0 + 1 {
                 // println!("\tMerging previous range {prev_range} into {range}");
                 range.from = range.from.min(prev_range.from);
                 range.to = range.to.max(prev_range.to);
@@ -76,8 +76,6 @@ fn insert_into_merged_ranges(merged_ranges: &mut Vec<IngredientRange>, mut range
                 merged_ranges.remove(prev_index);
                 index = prev_index;
             }
-        }
-    }
     let index = index;
 
     let mut num_to_merge = 0;
@@ -106,20 +104,17 @@ fn is_fresh(ranges: &[IngredientRange], ingredient: IngredientID) -> bool {
         Ok(index) => index,
         Err(index) => index,
     };
-    if let Some(range) = ranges.get(index) {
-        if range.from <= ingredient && ingredient <= range.to {
+    if let Some(range) = ranges.get(index)
+        && range.from <= ingredient && ingredient <= range.to {
             // println!("\t{ingredient} is fresh from next range {range}");
             return true;
-        }
-    };
-    if let Some(prev_index) = index.checked_sub(1) {
-        if let Some(prev_range) = ranges.get(prev_index) {
-            if prev_range.from <= ingredient && ingredient <= prev_range.to {
+        };
+    if let Some(prev_index) = index.checked_sub(1)
+        && let Some(prev_range) = ranges.get(prev_index)
+            && prev_range.from <= ingredient && ingredient <= prev_range.to {
                 // println!("\t{ingredient} is fresh from previous range {prev_range}");
                 return true;
-            }
-        };
-    }
+            };
     // println!("\t{ingredient} is NOT fresh");
     false
 }

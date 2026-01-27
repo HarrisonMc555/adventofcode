@@ -68,7 +68,7 @@ fn get_invalid_ids<const BASE: u32>(range: RangeDigits<BASE>) -> impl Iterator<I
         }
     });
     let invalid_id_part_digits_iter =
-        part_start_digits_iter.flat_map(move |start_digits| DigitsIterator::new(start_digits));
+        part_start_digits_iter.flat_map(DigitsIterator::new);
     let invalid_id_digits = invalid_id_part_digits_iter.map(|digits| {
         // println!("\tdouble digits: {digits:?}");
         let mut all_digits = Vec::with_capacity(digits.digits.len() * 2);
@@ -92,7 +92,7 @@ fn get_invalid_ids_part2<const BASE: u32>(range: &RangeDigits<BASE>) -> impl Ite
     let part_len_and_num_parts_iter = num_digits_iter.flat_map(part_len_and_num_parts_iter);
     let invalid_ids = part_len_and_num_parts_iter
         .flat_map(move |(part_len, num_parts)| {
-            get_invalid_ids_with_parts(&range, part_len, num_parts)
+            get_invalid_ids_with_parts(range, part_len, num_parts)
         })
         .unique()
         .sorted();
@@ -137,7 +137,7 @@ fn get_invalid_ids_with_parts<const BASE: u32>(
 
 fn part_len_and_num_parts_iter(num_digits: usize) -> impl Iterator<Item = (usize, usize)> {
     (1..num_digits).filter_map(move |part_len| {
-        if num_digits % part_len == 0 {
+        if num_digits.is_multiple_of(part_len) {
             Some((part_len, num_digits / part_len))
         } else {
             None

@@ -169,9 +169,7 @@ fn calc_circuits(connections: &[Connection]) -> Vec<HashSet<PointId>> {
             }
         }
     }
-    circuit_id_to_point_ids
-        .into_iter()
-        .map(|(_, point_ids)| point_ids)
+    circuit_id_to_point_ids.into_values()
         .collect()
 }
 

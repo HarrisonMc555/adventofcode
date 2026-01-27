@@ -100,7 +100,7 @@ impl Bank {
 fn digits_to_u64(digits: &[u64]) -> u64 {
     let mut sum = 0;
     let mut factor = 1;
-    for digit in digits.into_iter().rev() {
+    for digit in digits.iter().rev() {
         sum += digit * factor;
         factor *= BASE as u64;
     }

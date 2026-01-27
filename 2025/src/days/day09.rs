@@ -331,8 +331,7 @@ impl FilledGrid {
         }
         let grid_iter = grid
             .elements_row_major_iter()
-            .copied()
-            .map(|state| state.into());
+            .copied();
         let grid = Array2D::from_iter_row_major(
             grid_iter,
             block_states.num_rows(),

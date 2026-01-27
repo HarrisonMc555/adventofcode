@@ -68,7 +68,7 @@ impl Worksheet {
             .operations
             .get(column_index)
             .ok_or_else(|| format!("Only {} operations", self.operations.len()))?;
-        let value = operation.compute(column_numbers.into_iter());
+        let value = operation.compute(column_numbers);
         Ok(value)
     }
 }
@@ -142,8 +142,8 @@ impl FromStr for Worksheet {
         let Some((operations_line, number_lines)) = lines.split_last() else {
             return Err("Not enough lines".to_string());
         };
-        let number_grid = parse_all_numbers_lines(number_lines.into_iter().copied())?;
-        let operations = parse_operations_line(&operations_line)?;
+        let number_grid = parse_all_numbers_lines(number_lines.iter().copied())?;
+        let operations = parse_operations_line(operations_line)?;
         Ok(Self {
             number_grid,
             operations,
@@ -188,7 +188,7 @@ impl FromStr for Worksheet2 {
             })
             .collect::<Vec<_>>();
         let number_columns =
-            parse_all_numbers_columns(&number_lines, column_start_and_end_indices)?;
+            parse_all_numbers_columns(number_lines, column_start_and_end_indices)?;
         Ok(Self {
             number_columns,
             operations,
@@ -202,7 +202,7 @@ where
 {
     lines
         .into_iter()
-        .map(|line| parse_numbers_line(line))
+        .map(parse_numbers_line)
         .collect::<Result<Vec<_>, _>>()
 }
 
