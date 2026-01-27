@@ -40,8 +40,6 @@ impl Day for Day09 {
     }
 }
 
-const NUM_DIMENSIONS: usize = 2;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct Point {
     x: usize,
@@ -430,11 +428,6 @@ enum BlockState {
     Edge,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-struct BlockIndices {
-    x: usize,
-    y: usize,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct Connection {

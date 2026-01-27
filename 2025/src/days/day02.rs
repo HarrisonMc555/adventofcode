@@ -194,11 +194,6 @@ impl<const BASE: u32> Digits<BASE> {
         }
         Self { digits }
     }
-
-    pub fn max_value(num_digits: usize) -> Self {
-        let digits = vec![9; num_digits];
-        Self { digits }
-    }
 }
 
 impl<const BASE: u32> RangeDigits<BASE> {
